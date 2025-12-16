@@ -185,13 +185,13 @@ int run() {
     return -1;
   }
 
-  if (props.major != 7) {
-    std::cerr << "Volta Tensor Ops must be run on a machine with compute capability of 70, 72, or 75."
-              << std::endl;
+  // if (props.major != 7 && props.major != 8) {
+  //   std::cerr << "Volta/Ampere Tensor Ops must be run on a machine with compute capability of 70, 72, 75, 80, 86, 87, 89, or 90."
+  //             << std::endl;
 
-    // Return 0 so tests pass if run on unsupported architectures or CUDA Toolkits.
-    return 0;
-  }
+  //   // Return 0 so tests pass if run on unsupported architectures or CUDA Toolkits.
+  //   return 0;
+  // }
 
   //
   // Define problem size
