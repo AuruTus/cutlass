@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2025 - 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: LicenseRef-NvidiaProprietary
 #
 # Use of this software is governed by the terms and conditions of the
@@ -138,6 +138,7 @@ class MLIRBuilder(MLIRTypeBuilder):
         super().__init__()
         self.module: Optional[ir.Module] = None
         self.const_str_table: dict[str, ir.Value] = {}
+        self.const_func_ptr_table: dict[str, ir.Value] = {}
         self.get_element_extra_kwargs: dict[str, Any] = {}
 
     # create constants
@@ -232,7 +233,9 @@ class MLIRBuilder(MLIRTypeBuilder):
             remainder = llvm.urem(value, align_val)
             return self.equal(remainder, self.i64(0))
 
-    def br(self, target_block: ir.Block, *, args: Optional[list[ir.Value]] = None) -> None:
+    def br(
+        self, target_block: ir.Block, *, args: Optional[list[ir.Value]] = None
+    ) -> None:
         """Create an unconditional branch.
 
         Parameters
@@ -337,7 +340,7 @@ class MLIRBuilder(MLIRTypeBuilder):
                 false_dest_operands=false_dest_operands,
                 true_dest=true_block,
                 false_dest=false_block,
-                branch_weights=ir.DenseI32ArrayAttr.get(list(branch_weights))
+                branch_weights=ir.DenseI32ArrayAttr.get(list(branch_weights)),
             )
         else:
             llvm.cond_br(
@@ -368,6 +371,7 @@ class MLIRBuilder(MLIRTypeBuilder):
             self.const_str_table[content] = symbol
         return symbol
 
+
     # function
     def function(
         self,
@@ -377,8 +381,7 @@ class MLIRBuilder(MLIRTypeBuilder):
         internal: bool = False,
         llvm_func_attrs: Sequence[str] = (),
     ) -> tuple[list[ir.Value], ir.Block]:
-        """Create a function with the given signature.
-        """
+        """Create a function with the given signature."""
         func_op = llvm.func(
             name,
             function_type=self.as_attr(
